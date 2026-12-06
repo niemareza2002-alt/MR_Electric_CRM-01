@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ order.code }} | MR Electric CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="page-title mb-0"><i class="bi bi-receipt me-2"></i>Order {{ order.code }} {{ status_badge(order.status) }}</h3>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+    <form method="post" action="{{ url_for('order_delete', oid=order.id) }}" onsubmit="return confirm('এই অর্ডার মুছে ফেলবেন?')"><button class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete</button></form>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card-box h-100">
+    <div class="mb-3"><b>Customer:</b> <a href="{{ url_for('customer_detail', cid=order.customer.id) }}" class="text-decoration-none">{{ order.customer.name }}</a> ({{ order.customer.phone }})<br>
+      <b>Date:</b> {{ order.order_date.strftime('%d %b %Y, %I:%M %p') }}{% if order.note %}<br><b>Note:</b> {{ order.note }}{% endif %}</div>
+    <table class="table table-clean align-middle">
+      <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th class="text-end">Subtotal</th></tr></thead>
+      <tbody>{% for i in order.items %}<tr><td>{{ i.product.name }}</td><td>{{ i.price|taka }}</td><td>{{ i.qty }}</td><td class="text-end">{{ i.subtotal|taka }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end">{{ order.total|taka }}</th></tr>
+        <tr><th colspan="3" class="text-end">Paid</th><th class="text-end text-success">{{ order.paid|taka }}</th></tr>
+        <tr><th colspan="3" class="text-end">Due</th><th class="text-end text-danger">{{ order.due|taka }}</th></tr></tfoot>
+    </table>
+  </div></div>
+  <div class="col-lg-4 d-print-none">
+    <div class="card-box mb-3"><h6 class="fw-bold">Change Status</h6>
+      <form method="post" action="{{ url_for('order_status', oid=order.id) }}" class="input-group">
+        <select name="status" class="form-select">{% for s in STATUSES %}<option {% if order.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+        <button class="btn btn-primary">Update</button></form></div>
+    {% if order.due > 0 %}
+    <div class="card-box"><h6 class="fw-bold">Add Payment (বাকি: {{ order.due|taka }})</h6>
+      <form method="post" action="{{ url_for('payment_add') }}">
+        <input type="hidden" name="order_id" value="{{ order.id }}">
+        <input type="number" name="amount" min="1" step="0.01" max="{{ order.due }}" class="form-control mb-2" placeholder="টাকার পরিমাণ" required>
+        <select name="method" class="form-select mb-2">{% for m in METHODS %}<option>{{ m }}</option>{% endfor %}</select>
+        <input name="note" class="form-control mb-2" placeholder="নোট (ঐচ্ছিক)">
+        <button class="btn btn-success w-100">Save Payment</button></form></div>
+    {% endif %}
+  </div>
+</div>
+<div class="card-box"><h6 class="fw-bold mb-3">Payment Records</h6>
+  <table class="table table-clean mb-0"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Note</th></tr></thead><tbody>
+  {% for p in order.payments %}<tr><td>{{ p.paid_on.strftime('%d %b %Y') }}</td><td>{{ p.amount|taka }}</td><td>{{ p.method }}</td><td>{{ p.note or '-' }}</td></tr>
+  {% else %}<tr><td colspan="4" class="text-muted">কোনো পেমেন্ট নেই।</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

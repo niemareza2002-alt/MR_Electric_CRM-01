@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Payments & Due | MR Electric CRM{% endblock %}
+{% block content %}
+<h3 class="page-title mb-3"><i class="bi bi-wallet2 me-2"></i>Payment Management</h3>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card-box">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0">বাকি টাকার তালিকা</h5><span class="pill text-danger">Total Due: {{ total_due|taka }}</span></div>
+    <div class="table-responsive"><table class="table table-clean align-middle">
+      <thead><tr><th>Order</th><th>Customer</th><th>Due</th><th>Payment নিন</th></tr></thead><tbody>
+      {% for o in due_orders %}
+      <tr><td><a href="{{ url_for('order_detail', oid=o.id) }}" class="text-decoration-none">{{ o.code }}</a></td>
+        <td>{{ o.customer.name }}<div class="small text-muted">{{ o.customer.phone }}</div></td>
+        <td class="text-danger fw-semibold">{{ o.due|taka }}</td>
+        <td><form method="post" action="{{ url_for('payment_add') }}" class="d-flex gap-1">
+          <input type="hidden" name="order_id" value="{{ o.id }}"><input type="hidden" name="method" value="Cash">
+          <input type="number" name="amount" min="1" step="0.01" max="{{ o.due }}" class="form-control form-control-sm" style="width:100px" placeholder="৳" required>
+          <button class="btn btn-sm btn-success">Pay</button></form></td></tr>
+      {% else %}<tr><td colspan="4" class="text-center text-muted py-3">কোনো বাকি নেই 🎉</td></tr>{% endfor %}</tbody></table></div>
+  </div></div>
+  <div class="col-lg-5"><div class="card-box"><h5 class="fw-bold mb-3">সাম্প্রতিক পেমেন্ট</h5>
+    <table class="table table-clean mb-0"><thead><tr><th>Date</th><th>Order</th><th>Amount</th><th>Method</th></tr></thead><tbody>
+    {% for p in payments %}<tr><td>{{ p.paid_on.strftime('%d %b') }}</td><td>{{ p.order.code }}</td><td>{{ p.amount|taka }}</td><td>{{ p.method }}</td></tr>
+    {% else %}<tr><td colspan="4" class="text-muted">কোনো পেমেন্ট নেই।</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

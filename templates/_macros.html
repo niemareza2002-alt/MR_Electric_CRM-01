@@ -1,0 +1,4 @@
+{% macro status_badge(s) %}<span class="status status-{{ s|lower }}">{{ s }}</span>{% endmacro %}
+{% macro page_head(title, icon) %}
+<div class="d-flex align-items-center mb-3"><h3 class="page-title mb-0"><i class="bi {{ icon }} me-2"></i>{{ title }}</h3></div>
+{% endmacro %}

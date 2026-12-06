@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Reports | MR Electric CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="page-title mb-0"><i class="bi bi-bar-chart-fill me-2"></i>Reports & Analytics</h3>
+  <button class="btn btn-outline-secondary d-print-none" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="stat-card bg-c-purple"><div><div class="stat-label">Total Sales</div><div class="stat-num">{{ sales_total|taka }}</div></div></div></div>
+  <div class="col-md-4"><div class="stat-card bg-c-green"><div><div class="stat-label">Total Received</div><div class="stat-num">{{ paid_total|taka }}</div></div></div></div>
+  <div class="col-md-4"><div class="stat-card bg-c-teal"><div><div class="stat-label">Total Due</div><div class="stat-num">{{ due_total|taka }}</div></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card-box h-100"><h5 class="fw-bold mb-3">Monthly Sales (Last 12 Months)</h5><canvas id="monthChart" height="110"></canvas></div></div>
+  <div class="col-lg-4"><div class="card-box h-100"><h5 class="fw-bold mb-3">Orders by Status</h5>
+    <table class="table table-clean mb-0">{% for s, n in status_counts.items() %}<tr><td><span class="status status-{{ s|lower }}">{{ s }}</span></td><td class="text-end fw-semibold">{{ n }}</td></tr>{% endfor %}</table></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card-box h-100"><h5 class="fw-bold mb-3">Top 5 Products</h5>
+    <table class="table table-clean mb-0"><thead><tr><th>Product</th><th>Qty Sold</th><th class="text-end">Amount</th></tr></thead><tbody>
+    {% for name, qty, amt in top_products %}<tr><td>{{ name }}</td><td>{{ qty }}</td><td class="text-end">{{ amt|taka }}</td></tr>{% else %}<tr><td colspan="3" class="text-muted">তথ্য নেই।</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-6"><div class="card-box h-100"><h5 class="fw-bold mb-3">Top 5 Customers</h5>
+    <table class="table table-clean mb-0"><thead><tr><th>Customer</th><th>Phone</th><th class="text-end">Purchase</th></tr></thead><tbody>
+    {% for name, phone, amt in top_customers %}<tr><td>{{ name }}</td><td>{{ phone }}</td><td class="text-end">{{ amt|taka }}</td></tr>{% else %}<tr><td colspan="3" class="text-muted">তথ্য নেই।</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card-box h-100"><h5 class="fw-bold mb-3">Customers with Due</h5>
+    <table class="table table-clean mb-0"><thead><tr><th>Customer</th><th>Phone</th><th class="text-end">Due</th></tr></thead><tbody>
+    {% for c in due_customers %}<tr><td><a href="{{ url_for('customer_detail', cid=c.id) }}" class="text-decoration-none">{{ c.name }}</a></td><td>{{ c.phone }}</td><td class="text-end text-danger">{{ c.total_due|taka }}</td></tr>{% else %}<tr><td colspan="3" class="text-muted">কোনো বাকি নেই।</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-lg-6"><div class="card-box h-100"><h5 class="fw-bold mb-3">Low Stock Products (৫ বা কম)</h5>
+    <table class="table table-clean mb-0"><thead><tr><th>Product</th><th class="text-end">Stock</th></tr></thead><tbody>
+    {% for p in low_stock %}<tr><td>{{ p.name }}</td><td class="text-end"><span class="badge text-bg-danger">{{ p.stock }}</span></td></tr>{% else %}<tr><td colspan="2" class="text-muted">সব প্রোডাক্টের স্টক ঠিক আছে।</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('monthChart'), {type:'bar',
+  data:{labels:{{ labels|tojson }}, datasets:[{data:{{ values|tojson }}, backgroundColor:'#1e63e9', borderRadius:6}]},
+  options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{callback:v => '৳' + v.toLocaleString()}}}}});
+</script>
+{% endblock %}

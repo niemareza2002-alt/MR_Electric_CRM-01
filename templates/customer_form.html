@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if customer else 'Add New' }} Customer | MR Electric CRM{% endblock %}
+{% block content %}
+<h3 class="page-title mb-3"><i class="bi bi-person-plus-fill me-2"></i>{{ 'Edit Customer' if customer else 'Add New Customer' }}</h3>
+<div class="card-box" style="max-width:760px">
+  <form method="post">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Name *</label><input name="name" class="form-control" required value="{{ customer.name if customer else request.form.get('name','') }}"></div>
+      <div class="col-md-6"><label class="form-label">Phone *</label><input name="phone" class="form-control" required value="{{ customer.phone if customer else request.form.get('phone','') }}"></div>
+      <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ (customer.email or '') if customer else request.form.get('email','') }}"></div>
+      <div class="col-md-6"><label class="form-label">Address</label><input name="address" class="form-control" value="{{ (customer.address or '') if customer else request.form.get('address','') }}"></div>
+      <div class="col-12"><label class="form-label">Note (যোগাযোগের নোট)</label><textarea name="note" rows="3" class="form-control">{{ (customer.note or '') if customer else request.form.get('note','') }}</textarea></div>
+    </div>
+    <div class="mt-4"><button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save</button>
+    <a href="{{ url_for('customers') }}" class="btn btn-outline-secondary">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

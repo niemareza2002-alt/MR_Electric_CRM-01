@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Orders | MR Electric CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="page-title mb-0"><i class="bi bi-cart-fill me-2"></i>Order Management</h3>
+  <a href="{{ url_for('order_add') }}" class="btn btn-warning text-white"><i class="bi bi-cart-plus-fill me-1"></i>Create Order</a>
+</div>
+<div class="card-box">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-5"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="কাস্টমারের নাম বা ফোন..."></div>
+    <div class="col-md-3"><select name="status" class="form-select"><option value="">সব স্ট্যাটাস</option>
+      {% for s in STATUSES %}<option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Filter</button> <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">Reset</a></div>
+  </form>
+  <div class="table-responsive"><table class="table table-clean align-middle">
+    <thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+    <tr><td><a href="{{ url_for('order_detail', oid=o.id) }}" class="text-decoration-none fw-semibold">{{ o.code }}</a></td>
+      <td>{{ o.order_date.strftime('%d %b %Y') }}</td><td>{{ o.customer.name }}</td>
+      <td>{{ o.total|taka }}</td><td>{{ o.paid|taka }}</td><td>{% if o.due > 0 %}<span class="text-danger">{{ o.due|taka }}</span>{% else %}৳0{% endif %}</td>
+      <td>{{ status_badge(o.status) }}</td>
+      <td class="text-end text-nowrap"><a href="{{ url_for('order_detail', oid=o.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+        <form method="post" action="{{ url_for('order_delete', oid=o.id) }}" class="d-inline" onsubmit="return confirm('এই অর্ডার মুছে ফেলবেন?')"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form></td></tr>
+    {% else %}<tr><td colspan="8" class="text-center text-muted py-4">কোনো অর্ডার পাওয়া যায়নি।</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

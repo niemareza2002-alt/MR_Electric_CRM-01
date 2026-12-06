@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_head %}
+{% block title %}Customers | MR Electric CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="page-title mb-0"><i class="bi bi-people-fill me-2"></i>Customer Management</h3>
+  <a href="{{ url_for('customer_add') }}" class="btn btn-primary"><i class="bi bi-person-plus-fill me-1"></i>Add New Customer</a>
+</div>
+<div class="card-box">
+  <form class="row g-2 mb-3" method="get">
+    <div class="col-md-6"><input type="text" name="q" value="{{ q }}" class="form-control" placeholder="নাম, ফোন বা ঠিকানা দিয়ে খুঁজুন..."></div>
+    <div class="col-auto"><button class="btn btn-outline-primary">Search</button> <a href="{{ url_for('customers') }}" class="btn btn-outline-secondary">Reset</a></div>
+  </form>
+  <div class="table-responsive"><table class="table table-clean align-middle">
+    <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Address</th><th>Total Purchase</th><th>Due</th><th class="text-end">Action</th></tr></thead>
+    <tbody>
+    {% for c in customers %}
+    <tr>
+      <td>{{ c.id }}</td>
+      <td><a href="{{ url_for('customer_detail', cid=c.id) }}" class="fw-semibold text-decoration-none">{{ c.name }}</a></td>
+      <td>{{ c.phone }}</td><td>{{ c.address or '-' }}</td>
+      <td>{{ c.total_purchase|taka }}</td>
+      <td>{% if c.total_due > 0 %}<span class="text-danger fw-semibold">{{ c.total_due|taka }}</span>{% else %}৳0{% endif %}</td>
+      <td class="text-end text-nowrap">
+        <a href="{{ url_for('customer_detail', cid=c.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+        <a href="{{ url_for('customer_edit', cid=c.id) }}" class="btn btn-sm btn-outline-success"><i class="bi bi-pencil"></i></a>
+        <form method="post" action="{{ url_for('customer_delete', cid=c.id) }}" class="d-inline" onsubmit="return confirm('এই কাস্টমার মুছে ফেলবেন?')"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="text-center text-muted py-4">কোনো কাস্টমার পাওয়া যায়নি।</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

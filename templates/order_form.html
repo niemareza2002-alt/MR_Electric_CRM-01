@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Create Order | MR Electric CRM{% endblock %}
+{% block content %}
+<h3 class="page-title mb-3"><i class="bi bi-cart-plus-fill me-2"></i>Create Order</h3>
+<form method="post">
+<div class="card-box mb-3">
+  <div class="row g-3">
+    <div class="col-md-5"><label class="form-label">Customer *</label>
+      <select name="customer_id" class="form-select" required><option value="">-- কাস্টমার সিলেক্ট করুন --</option>
+        {% for c in customers %}<option value="{{ c.id }}" {% if selected==c.id %}selected{% endif %}>{{ c.name }} ({{ c.phone }})</option>{% endfor %}</select>
+      <a href="{{ url_for('customer_add') }}" class="small text-decoration-none">+ নতুন কাস্টমার যোগ করুন</a></div>
+    <div class="col-md-3"><label class="form-label">Status</label><select name="status" class="form-select"><option>Pending</option><option>Processing</option><option>Delivered</option></select></div>
+    <div class="col-md-4"><label class="form-label">Note</label><input name="note" class="form-control"></div>
+  </div>
+</div>
+<div class="card-box mb-3">
+  <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="fw-bold mb-0">Products</h5>
+    <button type="button" class="btn btn-sm btn-primary" id="addRow"><i class="bi bi-plus-lg me-1"></i>প্রোডাক্ট যোগ করুন</button></div>
+  <div class="table-responsive"><table class="table align-middle" id="items">
+    <thead><tr><th style="width:45%">Product</th><th>Price</th><th style="width:120px">Qty</th><th>Subtotal</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="text-end fs-5 fw-bold">Total: ৳<span id="total">0</span></div>
+</div>
+<div class="card-box mb-3">
+  <div class="row g-3">
+    <div class="col-md-4"><label class="form-label">এখন কত টাকা জমা নিচ্ছেন? (৳)</label><input type="number" min="0" step="0.01" name="paid" class="form-control" value="0"></div>
+    <div class="col-md-4"><label class="form-label">Payment Method</label><select name="method" class="form-select">{% for m in METHODS %}<option>{{ m }}</option>{% endfor %}</select></div>
+  </div>
+</div>
+<button class="btn btn-warning text-white px-4"><i class="bi bi-check-lg me-1"></i>Save Order</button>
+<a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+<template id="rowTpl"><tr>
+  <td><select name="product_id" class="form-select" required><option value="" data-price="0">-- প্রোডাক্ট সিলেক্ট করুন --</option>
+    {% for p in products %}<option value="{{ p.id }}" data-price="{{ p.price }}">{{ p.name }} (স্টক: {{ p.stock }})</option>{% endfor %}</select></td>
+  <td>৳<span class="price">0</span></td>
+  <td><input type="number" name="qty" min="1" value="1" class="form-control"></td>
+  <td>৳<span class="sub">0</span></td>
+  <td><button type="button" class="btn btn-sm text-danger remove"><i class="bi bi-x-lg"></i></button></td>
+</tr></template>
+{% endblock %}
+{% block scripts %}
+<script>
+const body = document.querySelector('#items tbody');
+const tpl = document.getElementById('rowTpl');
+function calc(){
+  let total = 0;
+  body.querySelectorAll('tr').forEach(tr => {
+    const opt = tr.querySelector('select').selectedOptions[0];
+    const price = parseFloat(opt.dataset.price || 0);
+    const qty = parseInt(tr.querySelector('input').value || 0);
+    tr.querySelector('.price').textContent = price.toFixed(0);
+    tr.querySelector('.sub').textContent = (price * qty).toFixed(0);
+    total += price * qty;
+  });
+  document.getElementById('total').textContent = total.toFixed(0);
+}
+function addRow(){ body.appendChild(tpl.content.cloneNode(true)); calc(); }
+document.getElementById('addRow').addEventListener('click', addRow);
+body.addEventListener('change', calc);
+body.addEventListener('input', calc);
+body.addEventListener('click', e => { const b = e.target.closest('.remove'); if(b){ b.closest('tr').remove(); calc(); } });
+addRow();
+</script>
+{% endblock %}

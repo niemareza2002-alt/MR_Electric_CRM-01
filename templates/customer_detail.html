@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ customer.name }} | MR Electric CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h3 class="page-title mb-0"><i class="bi bi-person-lines-fill me-2"></i>Customer Details</h3>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('order_add', customer_id=customer.id) }}" class="btn btn-warning text-white"><i class="bi bi-cart-plus-fill me-1"></i>Create Order</a>
+    <a href="{{ url_for('customer_edit', cid=customer.id) }}" class="btn btn-success"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <form method="post" action="{{ url_for('customer_delete', cid=customer.id) }}" onsubmit="return confirm('এই কাস্টমার মুছে ফেলবেন?')"><button class="btn btn-danger"><i class="bi bi-trash me-1"></i>Delete</button></form>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-5"><div class="card-box h-100">
+    <div class="d-flex align-items-center gap-3 mb-3"><i class="bi bi-person-circle avatar-lg"></i><div><h4 class="mb-0">{{ customer.name }}</h4><div class="text-muted">Since {{ customer.created_at.strftime('%d %b %Y') }}</div></div></div>
+    <div class="mb-2"><i class="bi bi-telephone me-2 text-primary"></i>{{ customer.phone }}</div>
+    <div class="mb-2"><i class="bi bi-envelope me-2 text-primary"></i>{{ customer.email or '-' }}</div>
+    <div class="mb-2"><i class="bi bi-geo-alt me-2 text-primary"></i>{{ customer.address or '-' }}</div>
+    <div><i class="bi bi-chat-left-text me-2 text-primary"></i>{{ customer.note or '-' }}</div>
+  </div></div>
+  <div class="col-lg-7"><div class="row g-3 h-100">
+    <div class="col-md-4"><div class="stat-card bg-c-purple"><div><div class="stat-label">Total Purchase</div><div class="stat-num fs-4">{{ customer.total_purchase|taka }}</div></div></div></div>
+    <div class="col-md-4"><div class="stat-card bg-c-green"><div><div class="stat-label">Total Paid</div><div class="stat-num fs-4">{{ customer.total_paid|taka }}</div></div></div></div>
+    <div class="col-md-4"><div class="stat-card bg-c-teal"><div><div class="stat-label">Total Due</div><div class="stat-num fs-4">{{ customer.total_due|taka }}</div></div></div></div>
+  </div></div>
+</div>
+<div class="card-box">
+  <h5 class="fw-bold mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>Purchase History</h5>
+  <div class="table-responsive"><table class="table table-clean align-middle mb-0">
+    <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+    <tr><td><a href="{{ url_for('order_detail', oid=o.id) }}" class="text-decoration-none">{{ o.code }}</a></td>
+      <td>{{ o.order_date.strftime('%d %b %Y') }}</td>
+      <td>{% for i in o.items %}{{ i.product.name }} × {{ i.qty }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      <td>{{ o.total|taka }}</td><td>{{ o.paid|taka }}</td><td>{{ o.due|taka }}</td><td>{{ status_badge(o.status) }}</td></tr>
+    {% else %}<tr><td colspan="7" class="text-muted text-center py-3">এই কাস্টমারের কোনো অর্ডার নেই।</td></tr>{% endfor %}
+    </tbody></table></div>
+</div>
+{% endblock %}

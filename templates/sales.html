@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Sales | MR Electric CRM{% endblock %}
+{% block content %}
+<h3 class="page-title mb-3"><i class="bi bi-graph-up-arrow me-2"></i>Sales Management</h3>
+<div class="card-box mb-3">
+  <form class="row g-2 align-items-end" method="get">
+    <div class="col-md-3"><label class="form-label">From</label><input type="date" name="from" value="{{ start }}" class="form-control"></div>
+    <div class="col-md-3"><label class="form-label">To</label><input type="date" name="to" value="{{ end }}" class="form-control"></div>
+    <div class="col-auto"><button class="btn btn-primary">Filter</button> <a href="{{ url_for('sales') }}" class="btn btn-outline-secondary">Reset</a></div>
+  </form>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="stat-card bg-c-orange"><div><div class="stat-label">Orders</div><div class="stat-num">{{ totals.count }}</div></div></div></div>
+  <div class="col-md-3"><div class="stat-card bg-c-purple"><div><div class="stat-label">Total Sales</div><div class="stat-num">{{ totals.total|taka }}</div></div></div></div>
+  <div class="col-md-3"><div class="stat-card bg-c-green"><div><div class="stat-label">Received</div><div class="stat-num">{{ totals.paid|taka }}</div></div></div></div>
+  <div class="col-md-3"><div class="stat-card bg-c-teal"><div><div class="stat-label">Due</div><div class="stat-num">{{ totals.due|taka }}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card-box"><h5 class="fw-bold mb-3">Sales List</h5>
+    <div class="table-responsive"><table class="table table-clean align-middle">
+      <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead><tbody>
+      {% for o in rows %}<tr><td><a href="{{ url_for('order_detail', oid=o.id) }}" class="text-decoration-none">{{ o.code }}</a></td><td>{{ o.order_date.strftime('%d %b %Y') }}</td><td>{{ o.customer.name }}</td><td>{{ o.total|taka }}</td><td>{{ o.paid|taka }}</td><td>{{ status_badge(o.status) }}</td></tr>
+      {% else %}<tr><td colspan="6" class="text-center text-muted py-3">কোনো বিক্রি পাওয়া যায়নি।</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-4"><div class="card-box"><h5 class="fw-bold mb-3">Product-wise Sales</h5>
+    <table class="table table-clean mb-0"><thead><tr><th>Product</th><th>Qty</th><th class="text-end">Amount</th></tr></thead><tbody>
+    {% for name, v in product_sales %}<tr><td>{{ name }}</td><td>{{ v[0] }}</td><td class="text-end">{{ v[1]|taka }}</td></tr>
+    {% else %}<tr><td colspan="3" class="text-muted">কিছু নেই।</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

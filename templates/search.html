@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Search | MR Electric CRM{% endblock %}
+{% block content %}
+<h3 class="page-title mb-3"><i class="bi bi-search me-2"></i>Search: "{{ q }}"</h3>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card-box"><h5 class="fw-bold mb-3">Customers ({{ customers|length }})</h5>
+    {% for c in customers %}<a href="{{ url_for('customer_detail', cid=c.id) }}" class="recent-row text-decoration-none"><i class="bi bi-person-circle avatar"></i><div><div class="fw-semibold text-dark">{{ c.name }}</div><div class="small text-muted">{{ c.phone }}</div></div></a>
+    {% else %}<div class="text-muted">কোনো কাস্টমার পাওয়া যায়নি।</div>{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="card-box"><h5 class="fw-bold mb-3">Products ({{ products|length }})</h5>
+    {% for p in products %}<a href="{{ url_for('product_edit', pid=p.id) }}" class="recent-row text-decoration-none"><i class="bi bi-box-seam-fill avatar"></i><div><div class="fw-semibold text-dark">{{ p.name }}</div><div class="small text-muted">{{ p.price|taka }} | স্টক: {{ p.stock }}</div></div></a>
+    {% else %}<div class="text-muted">কোনো প্রোডাক্ট পাওয়া যায়নি।</div>{% endfor %}</div></div>
+</div>
+{% endblock %}
